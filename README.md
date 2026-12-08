@@ -1,8 +1,8 @@
-# QA Portfolio: [Your Name]
+# QA Portfolio: [Nant Moe Theingi]
 
 Junior QA Analyst / Software Tester based in New Zealand. This repo shows how I plan, design and run tests, report bugs and start automating checks.
 
-**Contact:** [LinkedIn](https://www.linkedin.com/in/your-profile) · [email](mailto:you@example.com)
+**Contact:** [LinkedIn](https://www.linkedin.com/in/nantmoetheingi) · [email](mailto:nantmoetheingi@gmail.com)
 
 ## Skills shown here
 - Test planning (ISTQB-style test plan)
