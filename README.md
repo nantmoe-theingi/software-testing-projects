@@ -1,4 +1,4 @@
-# QA Portfolio: [Nant Moe Theingi]
+# QA Portfolio: Nant Moe Theingi
 
 Junior QA Analyst / Software Tester based in New Zealand. This repo shows how I plan, design and run tests, report bugs and start automating checks.
 
