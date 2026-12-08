@@ -1,6 +1,6 @@
 # Project 1: TradeJobBook test pack
 
-TradeJobBook is a trade job booking platform for New Zealand. Homeowners post jobs, tradies send quotes, the homeowner accepts one and the job is booked, and after the work is done the homeowner leaves a review.
+TradeJobBook is a job management web app for a small Auckland plumbing and electrical business. Office staff record service requests that customers phone or email in, review them, convert them to work orders and book technicians. Technicians see their jobs, start them, record labour and complete them.
 
 This folder is the test pack I wrote for its first release.
 
@@ -12,8 +12,7 @@ This folder is the test pack I wrote for its first release.
 | Jira board | Bug reports: [link coming soon] |
 
 ## Summary
-- 6 user stories, 16 test cases so far (target: 20 to 30)
-- Techniques: positive and negative tests, equivalence partitioning, boundary values, state transitions
-- Cases are written from requirements before a build exists (static testing), then run once the app is available
-
-> Note: some feature rules are assumptions and will be updated to match the real product.
+- 3 roles tested: Business Owner, Administrator, Technician
+- 6 user stories, 20 test cases so far (target: 24 to 30)
+- Techniques: positive and negative tests, equivalence partitioning, boundary values, state transitions, decision tables
+- Workflow covered: service request (New, Reviewed, Converted) to work order (Draft, Scheduled, In progress, On hold, Completed)

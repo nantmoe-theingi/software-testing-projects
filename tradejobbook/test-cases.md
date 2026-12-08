@@ -1,47 +1,55 @@
 # TradeJobBook: User stories and test cases
 
+"Office user" means a Business Owner or Administrator. Expected messages are taken from the app's own validation rules, so different wording on screen is worth a bug report.
+
 ## User stories
 
 | ID | User story | Acceptance criteria |
 |----|------------|---------------------|
-| US-01 | As a homeowner, I want to sign up and log in so that I can manage my jobs. | Email must be valid and unique. Password is 8 to 20 characters. Wrong password shows "Email or password is incorrect". 5 failed logins lock the account for 15 minutes. |
-| US-02 | As a homeowner, I want to post a job so that tradies can quote on it. | Required: title (5 to 80 characters), trade category, suburb, description (20 to 1000 characters). Budget is optional, NZ$50 to NZ$50,000. Preferred date can't be in the past. |
-| US-03 | As a tradie, I want to browse jobs in my trade and area so that I can find work. | Tradies only see jobs that match their trade. Jobs can be filtered by suburb and sorted by newest first. |
-| US-04 | As a tradie, I want to send a quote so that the homeowner can hire me. | Quote amount NZ$1 to NZ$100,000, plus a message. One quote per tradie per job. No quotes on closed jobs. |
-| US-05 | As a homeowner, I want to accept a quote so that the job is booked. | Accepting one quote books the job and declines the others. Status goes Open, then Booked. Both sides see the booking. |
-| US-06 | As a homeowner, I want to cancel a booking or leave a review so that I stay in control and help others choose. | Cancelling is allowed until 24 hours before the booked date. Reviews (1 to 5 stars) only after the job is marked Completed. |
+| US-01 | As any user, I want to sign in securely and see only the screens for my role so that job and customer data stays safe. | Office users see New request, Requests, Work orders, Schedule, Technicians; technicians see only My jobs. A failed sign-in always shows "Invalid email or password, or too many attempts. Please try again later." 5 wrong passwords in a row lock the account for 15 minutes. New passwords need 12+ characters with upper, lower and a digit. A temporary password only allows changing it, signing out and seeing who is signed in. Sessions end after 30 minutes idle or 8 hours. |
+| US-02 | As an office user, I want to record a job a customer phoned or emailed in so that nothing gets lost. | Choose or register the customer (a name or company name, plus phone or email) and property (4-digit postcode). Trade and category, title (up to 200), description (up to 4,000), priority Low/Normal/High/Urgent, optional preferred date that can't be in the past, up to 10 photos (JPEG, PNG or HEIC, 10 MB each). Saved as New with the next SR-000000 reference. |
+| US-03 | As an office user, I want to review a request and convert it to a work order so that it can be scheduled. | Mark as reviewed with an optional note (up to 500). Only a Reviewed request can be converted. Trade, category, priority, title and description can be corrected; corrections go on the work order only. Estimated duration defaults to 1 h. Creates a Draft work order (WO-000000) and the request becomes Converted. |
+| US-04 | As an office user, I want to add technicians and manage their skills, hours and time off so that only the right people get booked. | Add technician needs a name and email (phone optional) and shows a temporary password once. Default hours are Monday to Friday 8:00 am to 5:00 pm. Skills are service categories. Time off can't be entirely in the past. Deactivate stops sign-in and booking. Changes that would break booked appointments are refused and list those appointments. |
+| US-05 | As an office user, I want to schedule a work order with an available technician so that the customer gets a visit. | Pick date, start time and duration, then Check availability. A technician is available only if active, qualified for the category, working the whole slot, not on time off and not already booked. Appointments start in the future on a 15-minute boundary, last 15 minutes to 10 hours and end the same day (NZ time). Booking moves Draft to Scheduled. Cancelling (reason required) returns it to Draft, or On hold after an earlier visit. |
+| US-06 | As a technician, I want to see my jobs and record the work so that the office knows what was done. | My jobs shows my own appointments for the next two weeks, grouped by day. Start job is allowed at or after the start time (Scheduled to In progress). Labour, materials, notes and photos are recorded while in progress. Complete job needs a summary and at least one labour entry and is final. Needs another visit needs a reason and moves the job to On hold. |
 
 ## Test cases
 
+20 cases: 6 positive, 5 negative, 4 boundary or partition, 4 state transition and 1 decision table. 11 are High priority.
+
 | ID | Story | Title | Given | When | Then | Technique | Priority | Status |
 |----|-------|-------|-------|------|------|-----------|----------|--------|
-| TC-01 | US-01 | Sign up with valid details | I am on the sign-up page | I enter a new email, an 8-character password and submit | My account is created and I land on my dashboard | Positive | High | Not run |
-| TC-02 | US-01 | Sign up with an email already in use | homeowner_1@test.nz already has an account | I sign up with homeowner_1@test.nz | I see "An account with this email already exists" and no account is created | Negative | Medium | Not run |
-| TC-03 | US-01 | Password length boundaries | I am on the sign-up page | I try passwords of 7, 8, 20 and 21 characters | 8 and 20 are accepted; 7 and 21 show "Password must be 8 to 20 characters" | Boundary values | High | Not run |
-| TC-04 | US-01 | Log in with a wrong password | I have an account | I log in with the right email and a wrong password | I see "Email or password is incorrect" and stay on the login page | Negative | High | Not run |
-| TC-05 | US-01 | Account locks after 5 failed logins | I have an account and 4 failed logins | I enter a wrong password a 5th time | I see a message that the account is locked for 15 minutes, and the right password is refused until then | State transition | Medium | Not run |
-| TC-06 | US-02 | Post a job with all required fields | I am logged in as a homeowner | I fill in title, category Plumbing, suburb Ponsonby, a 50-character description and submit | The job appears in My Jobs with status Open | Positive | High | Not run |
-| TC-07 | US-02 | Post a job with required fields empty | I am on the Post a job form | I submit with every field empty | Each required field shows an error and no job is created | Negative | High | Not run |
-| TC-08 | US-02 | Job title length boundaries | I am on the Post a job form | I try titles of 4, 5, 80 and 81 characters | 5 and 80 are accepted; 4 and 81 show an error | Boundary values | Medium | Not run |
-| TC-09 | US-02 | Budget partitions | I am on the Post a job form | I enter budgets of 49, 50, 50000 and 50001, and leave it blank once | 50, 50000 and blank are accepted; 49 and 50001 show an error | Equivalence partitioning + boundary values | Medium | Not run |
-| TC-10 | US-02 | Preferred date in the past | I am on the Post a job form | I pick yesterday's date | I see "Date can't be in the past" | Negative | Low | Not run |
-| TC-11 | US-03 | Tradie sees only jobs in their trade | Open jobs exist in Plumbing and Electrical | I log in as tradie_plumber and open Browse jobs | I see Plumbing jobs only | Positive | High | Not run |
-| TC-12 | US-04 | Send a valid quote | I am logged in as tradie_plumber and an Open Plumbing job exists | I quote NZ$450 with a message and submit | The homeowner sees my quote on the job | Positive | High | Not run |
-| TC-13 | US-04 | Second quote on the same job | I already quoted on this job | I try to send another quote | I see "You have already quoted on this job" or the button is disabled | Negative | Medium | Not run |
-| TC-14 | US-05 | Accept a quote and book the job | My job has quotes from two tradies | I accept tradie_plumber's quote | The job shows Booked, that tradie sees the booking and the other quote shows Declined | State transition | High | Not run |
-| TC-15 | US-06 | Cancel a booking inside 24 hours | My job is booked for tomorrow at 9 am and it is now 10 am today | I try to cancel | I see that bookings can't be cancelled within 24 hours, and the status stays Booked | Boundary values | Medium | Not run |
-| TC-16 | US-06 | Leave a review after completion | My job is marked Completed | I give 5 stars and a comment | The review shows on the tradie's profile | Positive | Low | Not run |
+| TC-01 | US-01 | Office user signs in | A Business Owner account exists | I sign in with the right email and password | The header shows New request, Requests, Work orders, Schedule, Technicians and "Signed in as [name] (Business Owner)" | Positive | High | Not run |
+| TC-02 | US-01 | Wrong password and unknown email give the same message | I am on the Sign in page | I sign in with a right email and wrong password, then with an email that has no account | Both show "Invalid email or password, or too many attempts. Please try again later." and I stay signed out | Negative, equivalence partitioning | High | Not run |
+| TC-03 | US-01 | New password length boundary | I am signed in and on Change password | I try new passwords of 11 and 12 characters, each with upper, lower and a digit | 11 shows "Use at least 12 characters."; 12 is accepted | Boundary values | Medium | Not run |
+| TC-04 | US-01 | Account locks after 5 wrong passwords | I have an account and 4 wrong passwords in a row | I enter a wrong password a 5th time, then the right one | The right password is refused with the same message until 15 minutes have passed | State transition | Medium | Not run |
+| TC-05 | US-01 | Technician can't open office screens | I am signed in as a technician | I type the address http://localhost:5173/#/work-orders | The menu shows only My jobs and no work order data loads (the API answers 403) | Negative | High | Not run |
+| TC-06 | US-02 | Record a service request | I am signed in as an office user | I record a Plumbing, Leaking tap or toilet request for an existing customer and property, priority Normal, and submit | I see the next SR reference; the request is at the top of Requests with status New | Positive | High | Not run |
+| TC-07 | US-02 | Preferred date in the past | I am on New request | I set the preferred date to yesterday | I can't continue, or I see "Preferred service date cannot be in the past." | Negative | Low | Not run |
+| TC-08 | US-02 | Photo type and size partitions | I am on the photos step | I add a 10 MB JPEG, a 10.1 MB JPEG, a PDF, then try an 11th photo | The 10 MB JPEG is accepted; the others show "Each photo must be 10 MB or smaller.", "Only JPEG, PNG, and HEIC photos can be attached." and a 10-photo limit | Equivalence partitioning + boundary values | Medium | Not run |
+| TC-09 | US-02 | Title length boundary | I am on the job details step | I enter titles of 200 and 201 characters | The counter shows 200 / 200 and it is accepted; 201 is blocked or shows an error | Boundary values | Medium | Not run |
+| TC-10 | US-03 | Mark a request as reviewed | Request SR-000001 is New | I add the note "Customer confirmed access" and click Mark as reviewed | Status shows Reviewed, the Review card shows "Reviewed by [name] on [date]" and Convert to work order appears | Positive | High | Not run |
+| TC-11 | US-03 | Convert with a correction | SR-000001 is Reviewed | I change priority to High, keep the 1 h estimate and click Convert to work order | A Draft work order WO-00000N opens with priority High; SR-000001 shows Converted and still has priority Low (as received) | Positive | High | Not run |
+| TC-12 | US-03 | A New request can't be converted | SR-000002 is New | I open it | There is no Convert to work order section, only Mark as reviewed | Negative | Medium | Not run |
+| TC-13 | US-04 | Add a technician | I am on Technicians | I add "Tia Test", tia@example.com, phone 0221230987 | A dialog shows a 16-character temporary password once; the list shows Tia Test as Active; her hours are Mon to Fri 08:00 to 17:00 | Positive | High | Not run |
+| TC-14 | US-04 | First sign-in with a temporary password | Tia Test has just been added | Tia signs in with the temporary password and tries to open My jobs | She must change her password first; after changing it, My jobs opens | State transition | High | Not run |
+| TC-15 | US-05 | Book an available technician | WO-000001 is Draft (Plumbing, Blocked drain) and Tia has all Plumbing skills | I schedule tomorrow 09:00 for 1 h, Check availability, pick Tia and click Book Tia Test | Status becomes Scheduled, History shows "Draft → Scheduled", and the job appears in Tia's My jobs under Tomorrow | Positive | High | Not run |
+| TC-16 | US-05 | Who shows as available | Tia has Plumbing skills only and works 08:00 to 17:00; Sam has Electrical skills only | I check a Plumbing job at 09:00 for 1 h, then at 16:30 for 1 h | 09:00: Tia available, Sam not qualified. 16:30: Tia not available (ends after 17:00) | Decision table | High | Not run |
+| TC-17 | US-05 | Appointment duration and start boundaries | A Draft work order is open on Schedule | I try 15 min, 10 h, and a start of 09:10 (via the API in Swagger) | 15 min and 10 h are accepted; 09:10 shows "An appointment must start on a 15-minute boundary, such as 9:00, 9:15, 9:30 or 9:45." | Boundary values | Medium | Not run |
+| TC-18 | US-05 | Cancel an appointment | WO-000001 is Scheduled with Tia | I click Cancel appointment and give the reason "Customer away" | Status returns to Draft, Edit is available again, and the job disappears from Tia's My jobs | State transition | Medium | Not run |
+| TC-19 | US-06 | Start a job too early | Tia's job starts tomorrow at 09:00 | Tia opens the job today and clicks Start job (or calls the API if the button is hidden) | It is refused with "This can only be done at or after the appointment's start time." and the status stays Scheduled | Negative | Medium | Not run |
+| TC-20 | US-06 | Complete a job | The job is In progress with no labour recorded | Tia enters a summary and clicks Complete job, then adds 1 h of labour and completes again | First the button is disabled or she sees "Record at least one labour entry before completing the job."; then the status is Completed and nothing can be changed | State transition | High | Not run |
 
-<!-- TODO: add TC-17 to TC-20 (log out ends session; no quote on a Booked job; title with special characters; no review before Completed) -->
+<!-- TODO: add TC-21 to TC-24 (sign out and Back button; double-booked technician not available; Needs another visit moves to On hold; deactivated technician can't sign in) -->
 
-## Example in Gherkin (TC-04)
+## Example in Gherkin (TC-02)
 
 ```gherkin
-Scenario: Log in with a wrong password
-  Given I have a TradeJobBook account with email homeowner_1@test.nz
-  And I am on the login page
-  When I enter homeowner_1@test.nz and the password WrongPass1
-  And I click Log in
-  Then I see the message "Email or password is incorrect"
-  And I am still on the login page
+Scenario: Sign in with a wrong password
+  Given a Business Owner account exists for owner@example.co.nz
+  And I am on the Sign in page
+  When I enter owner@example.co.nz and the password WrongPass123
+  And I click Sign in
+  Then I see "Invalid email or password, or too many attempts. Please try again later."
+  And I am still on the Sign in page
 ```
