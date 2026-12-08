@@ -1,6 +1,6 @@
 # Test Plan: TradeJobBook
 
-Version: 0.1   Author: [your name]   Date: 8 December 2026
+Version: 0.1   Author: [Nant Moe Theingi]   Date: 8 December 2026
 
 ## 1. Introduction
 Functional testing of the TradeJobBook web app before its first release, so homeowners can post jobs and tradies can quote and get booked without errors.
